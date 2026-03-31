@@ -1,14 +1,17 @@
 import csv
 import datetime
+import io
 import random
 
-from django.db.models import Sum
+from django.contrib import messages
+from django.db.models import Count, Sum
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from django.views.generic import (CreateView, DeleteView, ListView,
+                                  TemplateView, UpdateView)
 
 from .forms import AlquilerCreateForm, MarcarPagadoForm, SimularVentasForm
 from .models import Alquiler, Categoria, Cliente, Pelicula
@@ -35,6 +38,24 @@ def index(request: HttpRequest) -> HttpResponse:
             "ingresos": ingresos,
         },
     )
+
+
+class DashboardView(TemplateView):
+    # Reto #37: TemplateView de dashboard con KPIs
+    template_name = "tienda/dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["total_peliculas"] = Pelicula.objects.count()
+        context["total_clientes"] = Cliente.objects.count()
+        context["alquileres_pendientes"] = Alquiler.objects.filter(pagado=False).count()
+        context["total_ingresos"] = Alquiler.objects.filter(pagado=True).aggregate(Sum("precio"))["precio__sum"] or 0
+        
+        # Datos extra para gráficos/KPIs
+        context["top_peliculas"] = Pelicula.objects.annotate(num_alquileres=Count("alquileres")).order_by("-num_alquileres")[:5]
+        context["ultimos_alquileres"] = Alquiler.objects.select_related("cliente", "pelicula").order_by("-fecha_alquiler")[:5]
+        
+        return context
 
 
 class CategoriaListView(ListView):
@@ -122,6 +143,19 @@ class AlquilerCreateView(CreateView):
     form_class = AlquilerCreateForm
     template_name = "tienda/alquiler_form.html"
     success_url = reverse_lazy("alquiler_list")
+
+    def post(self, request, *args, **kwargs):
+        # Reto #67: Protección de tasa básica (simple, en sesión)
+        # Evitar envíos duplicados en menos de 5 segundos
+        ultimo_envio = request.session.get("ultimo_envio_alquiler")
+        ahora = timezone.now().timestamp()
+        
+        if ultimo_envio and (ahora - ultimo_envio) < 5:
+            messages.error(request, "Por favor, espera unos segundos antes de realizar otro alquiler.")
+            return render(request, self.template_name, {"form": self.get_form()})
+        
+        request.session["ultimo_envio_alquiler"] = ahora
+        return super().post(request, *args, **kwargs)
 
 
 class AlquilerListView(ListView):
@@ -259,4 +293,51 @@ def exportar_ventas_csv(request: HttpRequest) -> HttpResponse:
         ])
 
     return response
+
+
+def importar_clientes_csv(request: HttpRequest) -> HttpResponse:
+    # Reto #29: Importar clientes desde CSV con validaciones
+    if request.method == "POST":
+        csv_file = request.FILES.get("file")
+        if not csv_file:
+            messages.error(request, "Por favor, sube un archivo CSV.")
+            return redirect("cliente_list")
+
+        if not csv_file.name.endswith(".csv"):
+            messages.error(request, "El archivo debe ser un CSV.")
+            return redirect("cliente_list")
+
+        data_set = csv_file.read().decode("UTF-8")
+        io_string = io.StringIO(data_set)
+        next(io_string) # Omitir encabezado
+
+        creados = 0
+        errores = 0
+
+        for row in csv.reader(io_string, delimiter=","):
+            if len(row) < 3:
+                errores += 1
+                continue
+            
+            nombre, email, telefono = row[0], row[1], row[2]
+            
+            # Validación simple: nombre no vacío
+            if not nombre.strip():
+                errores += 1
+                continue
+
+            try:
+                Cliente.objects.get_or_create(
+                    nombre=nombre,
+                    email=email,
+                    defaults={"telefono": telefono}
+                )
+                creados += 1
+            except Exception:
+                errores += 1
+
+        messages.success(request, f"Se importaron {creados} clientes. Errores: {errores}")
+        return redirect("cliente_list")
+
+    return render(request, "tienda/importar_clientes.html")
 

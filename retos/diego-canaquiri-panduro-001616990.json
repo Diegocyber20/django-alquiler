@@ -1,0 +1,70 @@
+{
+  "alumno": "Diego Canaquiri Panduro",
+  "codigo": "001616990",
+  "token_entrega": "3E850C91A44B",
+  "generado_en_utc": "2026-03-31T14:57:44.951928+00:00",
+  "reglas_entrega": {
+    "rama_git_obligatoria": "alumno/diego-canaquiri-panduro-3e85",
+    "nombre_archivo_reflexion": "REFLEXION_3E850C91A44B.md",
+    "incluir_token_en_readme": true,
+    "incluir_token_en_commit_final": true
+  },
+  "parametros_unicos": {
+    "stock_minimo_pelicula": 4,
+    "mora_por_dia_soles": 4,
+    "limite_alquileres_pendientes": 4,
+    "dias_maximo_retraso": 4,
+    "prefijo_slug_obligatorio": "diego--47"
+  },
+  "retos_asignados": [
+    {
+      "id": 5,
+      "titulo": "Reto Django #5"
+    },
+    {
+      "id": 22,
+      "titulo": "Reto Django #22"
+    },
+    {
+      "id": 29,
+      "titulo": "Reto Django #29"
+    },
+    {
+      "id": 37,
+      "titulo": "Reto Django #37"
+    },
+    {
+      "id": 52,
+      "titulo": "Reto Django #52"
+    },
+    {
+      "id": 67,
+      "titulo": "Reto Django #67"
+    },
+    {
+      "id": 74,
+      "titulo": "Reto Django #74"
+    },
+    {
+      "id": 76,
+      "titulo": "Reto Django #76"
+    },
+    {
+      "id": 77,
+      "titulo": "Reto Django #77"
+    },
+    {
+      "id": 84,
+      "titulo": "Reto Django #84"
+    },
+    {
+      "id": 95,
+      "titulo": "Reto Django #95"
+    },
+    {
+      "id": 96,
+      "titulo": "Reto Django #96"
+    }
+  ],
+  "instruccion_docente": "Pide al alumno que implemente solo estos retos. Si otro repo tiene token o parámetros distintos, se considera copia."
+}

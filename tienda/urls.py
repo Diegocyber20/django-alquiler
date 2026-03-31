@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     # Categorias
     path("categorias/", views.CategoriaListView.as_view(), name="categoria_list"),
     path("categorias/nueva/", views.CategoriaCreateView.as_view(), name="categoria_create"),
@@ -17,6 +18,7 @@ urlpatterns = [
     # Clientes
     path("clientes/", views.ClienteListView.as_view(), name="cliente_list"),
     path("clientes/nuevo/", views.ClienteCreateView.as_view(), name="cliente_create"),
+    path("clientes/importar/", views.importar_clientes_csv, name="cliente_importar"),
     path("clientes/<int:pk>/editar/", views.ClienteUpdateView.as_view(), name="cliente_update"),
     path("clientes/<int:pk>/eliminar/", views.ClienteDeleteView.as_view(), name="cliente_delete"),
     # Alquileres

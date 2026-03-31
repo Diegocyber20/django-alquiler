@@ -1,5 +1,18 @@
 # Manual y guía de clase — Alquiler de Películas (Django + SQLite)
 
+> **ENTREGA DE ALUMNO**
+> - **Alumno:** Diego Canaquiri Panduro
+> - **Código:** 001616990
+> - **Token de Entrega:** 3E850C91A44B
+> - **Rama de Entrega:** alumno/diego-canaquiri-panduro-3e85
+>
+> **Parámetros de Negocio Aplicados:**
+> - Stock mínimo película: 4
+> - Mora por día (Soles): S/ 4.00
+> - Límite de alquileres pendientes: 4
+> - Días máximo retraso: 4
+> - Prefijo Slug: diego--47
+
 Este documento es el **manual del proyecto** y al mismo tiempo una **guía para el aula**: explica _qué hace la aplicación_, _cómo se construyó_, _qué conceptos de Django practican_ y _qué tareas les sirven para reforzar_.
 
 ---
