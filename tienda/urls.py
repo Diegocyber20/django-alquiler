@@ -30,5 +30,6 @@ urlpatterns = [
     # Ventas (en esta versión: alquileres pagados)
     path("ventas/", views.VentasListView.as_view(), name="ventas_list"),
     path("ventas/simular/", views.simular_ventas, name="ventas_simular"),
+    path("ventas/exportar/", views.exportar_ventas_csv, name="ventas_exportar_csv"),
 ]
 

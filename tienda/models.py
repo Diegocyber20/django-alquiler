@@ -33,6 +33,7 @@ class Pelicula(models.Model):
     anio = models.PositiveIntegerField(validators=[MinValueValidator(1900)], verbose_name="Año")
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="peliculas")
     precio_alquiler = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0"))])
+    disponible = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["titulo", "anio"]
@@ -56,6 +57,7 @@ class Alquiler(models.Model):
 
     class Meta:
         ordering = ["-fecha_alquiler", "-id"]
+        unique_together = ["cliente", "pelicula", "fecha_alquiler"]
 
     def __str__(self) -> str:
         return f"Alquiler: {self.pelicula} - {self.cliente}"

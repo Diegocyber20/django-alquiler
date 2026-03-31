@@ -7,7 +7,21 @@
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Ventas</h2>
-            <a class="btn secondary" href="{% url 'ventas_simular' %}">Simular ventas</a>
+            <div style="display: flex; gap: 8px; align-items: center">
+                <form method="get" style="display: flex; gap: 8px; align-items: center">
+                    <label for="categoria">Filtrar por categoría:</label>
+                    <select name="categoria" id="categoria" onchange="this.form.submit()">
+                        <option value="">Todas</option>
+                        {% for cat in categorias %}
+                            <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id|stringformat:"s" %}selected{% endif %}>
+                                {{ cat.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+                <a class="btn secondary" href="{% url 'ventas_simular' %}">Simular ventas</a>
+                <a class="btn" href="{% url 'ventas_exportar_csv' %}" style="background-color: #059669">Exportar CSV</a>
+            </div>
         </div>
 
         <div style="margin-top: 12px">

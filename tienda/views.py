@@ -1,3 +1,4 @@
+import csv
 import datetime
 import random
 
@@ -98,14 +99,14 @@ class PeliculaListView(ListView):
 
 class PeliculaCreateView(CreateView):
     model = Pelicula
-    fields = ["titulo", "anio", "categoria", "precio_alquiler"]
+    fields = ["titulo", "anio", "categoria", "precio_alquiler", "disponible"]
     template_name = "tienda/pelicula_form.html"
     success_url = reverse_lazy("pelicula_list")
 
 
 class PeliculaUpdateView(UpdateView):
     model = Pelicula
-    fields = ["titulo", "anio", "categoria", "precio_alquiler"]
+    fields = ["titulo", "anio", "categoria", "precio_alquiler", "disponible"]
     template_name = "tienda/pelicula_form.html"
     success_url = reverse_lazy("pelicula_list")
 
@@ -162,15 +163,21 @@ class VentasListView(ListView):
     context_object_name = "ventas"
 
     def get_queryset(self):
-        return (
+        qs = (
             Alquiler.objects.filter(pagado=True)
             .select_related("cliente", "pelicula", "pelicula__categoria")
             .order_by("-fecha_alquiler")
         )
+        categoria_id = self.request.GET.get("categoria")
+        if categoria_id:
+            qs = qs.filter(pelicula__categoria_id=categoria_id)
+        return qs
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["total_ingresos"] = self.get_queryset().aggregate(total=Sum("precio")).get("total") or 0
+        ctx["categorias"] = Categoria.objects.all()
+        ctx["categoria_seleccionada"] = self.request.GET.get("categoria")
         return ctx
 
 
@@ -181,6 +188,8 @@ def simular_ventas(request: HttpRequest) -> HttpResponse:
             numero = form.cleaned_data["numero_ventas"]
             desde = form.cleaned_data["desde"]
             hasta = form.cleaned_data["hasta"]
+            p_min = float(form.cleaned_data["precio_min"])
+            p_max = float(form.cleaned_data["precio_max"])
 
             clientes = list(Cliente.objects.all())
             peliculas = list(Pelicula.objects.all())
@@ -203,6 +212,9 @@ def simular_ventas(request: HttpRequest) -> HttpResponse:
                 offset = random.randint(0, max(delta_dias, 0))
                 fecha_alquiler = desde + datetime.timedelta(days=offset)
 
+                # Generar precio aleatorio dentro del rango
+                precio_random = round(random.uniform(p_min, p_max), 2)
+
                 # En esta versión simple, una "venta" es un alquiler marcado como pagado.
                 fecha_devolucion = fecha_alquiler + datetime.timedelta(days=random.randint(0, 7))
                 Alquiler.objects.create(
@@ -211,6 +223,7 @@ def simular_ventas(request: HttpRequest) -> HttpResponse:
                     fecha_alquiler=fecha_alquiler,
                     pagado=True,
                     fecha_devolucion=fecha_devolucion,
+                    precio=precio_random,
                 )
                 alquileres_creados += 1
 
@@ -225,4 +238,25 @@ def simular_ventas(request: HttpRequest) -> HttpResponse:
         )
 
     return render(request, "tienda/simular_ventas.html", {"form": form})
+
+
+def exportar_ventas_csv(request: HttpRequest) -> HttpResponse:
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="ventas.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(["Fecha", "Cliente", "Pelicula", "Categoria", "Precio"])
+
+    ventas = Alquiler.objects.filter(pagado=True).select_related("cliente", "pelicula", "pelicula__categoria")
+
+    for v in ventas:
+        writer.writerow([
+            v.fecha_alquiler,
+            v.cliente.nombre,
+            v.pelicula.titulo,
+            v.pelicula.categoria.nombre,
+            v.precio
+        ])
+
+    return response
 
