@@ -1,26 +1,22 @@
-"""
-Reto #96: Configuración BASE (Separada por entorno)
-"""
-
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+
+load_dotenv()
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-dev-key-change-me-diego-3e85",
-)
+SECRET_KEY = os.getenv("SECRET_KEY", "fallback-if-env-fails")
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-DEBUG = True
-
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ["*"] # Para desarrollo
 
 
-# Application definition
+SESSION_COOKIE_AGE = int(os.getenv("SESSION_COOKIE_AGE", 3600))
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True # Cerrar al cerrar navegador
+SESSION_SAVE_EVERY_REQUEST = True # Reiniciar contador con cada clic
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -51,6 +47,7 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -61,10 +58,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'alquiler_site.wsgi.application'
 
-
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -72,80 +65,49 @@ DATABASES = {
     }
 }
 
-
-# Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    { 'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator', },
+    { 'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', },
+    { 'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator', },
+    { 'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator', },
 ]
 
-
-# Internationalization
 LANGUAGE_CODE = 'es-pe'
 TIME_ZONE = 'America/Lima'
 USE_I18N = True
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
 STATIC_URL = 'static/'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-
-# Reto #95: Configurar logging rotativo para errores y auditoría
-LOGS_DIR = BASE_DIR / 'logs'
-if not LOGS_DIR.exists():
-    LOGS_DIR.mkdir()
 
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {message}',
-            'style': '{',
-        },
+        'verbose': { 'format': '{levelname} {asctime} {module} {message}', 'style': '{', },
     },
     'handlers': {
-        'file_errores': {
-            'level': 'ERROR',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOGS_DIR / 'errores.log',
-            'maxBytes': 1024 * 1024 * 5,  # 5 MB
-            'backupCount': 5,
-            'formatter': 'verbose',
-        },
         'file_auditoria': {
             'level': 'INFO',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOGS_DIR / 'auditoria.log',
-            'maxBytes': 1024 * 1024 * 5,  # 5 MB
-            'backupCount': 5,
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs' / 'auditoria.log',
+            'formatter': 'verbose',
+        },
+        'file_errores': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs' / 'errores.log',
             'formatter': 'verbose',
         },
     },
     'loggers': {
-        'django': {
-            'handlers': ['file_errores'],
-            'level': 'ERROR',
-            'propagate': True,
-        },
-        'auditoria': {
-            'handlers': ['file_auditoria'],
-            'level': 'INFO',
-            'propagate': False,
-        },
+        'auditoria': { 'handlers': ['file_auditoria'], 'level': 'INFO', 'propagate': True, },
+        'django': { 'handlers': ['file_errores'], 'level': 'ERROR', 'propagate': True, },
     },
 }
+
+LOGIN_URL = 'admin:login' 
+LOGIN_REDIRECT_URL = 'tienda:dashboard'
+LOGOUT_REDIRECT_URL = 'tienda:index'

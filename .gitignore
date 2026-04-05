@@ -1,12 +1,21 @@
+# Entorno virtual
 .venv/
+env/
+venv/
+ENV/
+
+# Django
 db.sqlite3
+*.log
+local_settings.py
+.env
+
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.DS_Store
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
+*.py[cod]
+*$py.class
+
+# IDEs
+.vscode/
+.idea/
+*.swp
