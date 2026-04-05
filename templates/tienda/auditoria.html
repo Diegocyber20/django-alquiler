@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}Auditoría{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Registro de Auditoría (Logs Recientes)</h2>
+    <p class="help">Se muestran los últimos 50 eventos registrados en el sistema.</p>
+    
+    <div style="background: #111827; color: #10b981; padding: 20px; border-radius: 8px; font-family: monospace; overflow-x: auto; margin-top: 15px;">
+        {% for log in logs %}
+            <div style="margin-bottom: 5px;">> {{ log }}</div>
+        {% empty %}
+            <div>No hay logs registrados todavía.</div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{% url 'tienda:dashboard' %}" class="btn secondary">Volver al Dashboard</a>
+    </div>
+</div>
+{% endblock %}

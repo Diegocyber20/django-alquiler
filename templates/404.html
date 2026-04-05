@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 50px;">
+    <h1 style="font-size: 80px; color: #dc3545;">404</h1>
+    <h2>¡Vaya! Página no encontrada</h2>
+    <p>Lo sentimos, pero la página que buscas no existe o ha sido movida.</p>
+    <a href="{% url 'tienda:index' %}" class="btn">Volver al inicio</a>
+</div>
+{% endblock %}
