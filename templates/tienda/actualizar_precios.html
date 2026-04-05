@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Actualizar Precios - Alquiler de Películas{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2>Actualizar Precios por Categoría</h2>
+        <p class="help">Esta acción modificará el precio de alquiler de todas las películas en la categoría seleccionada.</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div style="font-size: 12px; color: #666; margin-top: 3px;">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div style="color: red; font-size: 12px;">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn">Actualizar Precios Ahora</button>
+                <a href="{% url 'tienda:pelicula_list' %}" class="btn secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
