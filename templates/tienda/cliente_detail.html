@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block content %}
+<div class="card">
+    <h2>Detalle del Cliente: {{ cliente.nombre }}</h2>
+    <div style="margin-top: 15px;">
+        <p><strong>DNI:</strong> {{ cliente.dni|default:"No registrado" }}</p>
+        <p><strong>Email:</strong> {{ cliente.email|default:"No registrado" }}</p>
+        <p><strong>Teléfono:</strong> {{ cliente.telefono|default:"No registrado" }}</p>
+    </div>
+
+    <hr>
+    <h3>Historial de Alquileres</h3>
+    <table class="table" style="width: 100%; margin-top: 10px;">
+        <thead>
+            <tr>
+                <th>Película</th>
+                <th>Fecha Alquiler</th>
+                <th>Precio</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alq in historial %}
+            <tr>
+                <td>{{ alq.pelicula.titulo }}</td>
+                <td>{{ alq.fecha_alquiler }}</td>
+                <td>{{ alq.precio|soles }}</td>
+                <td>{{ alq.get_estado_display }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Este cliente no tiene alquileres registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 20px;">
+        <a href="{% url 'tienda:cliente_list' %}" class="btn secondary">Volver al listado</a>
+    </div>
+</div>
+{% endblock %}
