@@ -2,13 +2,29 @@
 {% load soles %}
 
 {% block title %}Películas - Alquiler de Películas{% endblock %}
+{% block breadcrumb %}Películas{% endblock %}
 
 {% block content %}
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
             <h2 style="margin: 0">Películas</h2>
-            <a class="btn" href="{% url 'pelicula_create' %}">Nueva película</a>
+            <div>
+                <a class="btn" href="{% url 'tienda:pelicula_create' %}">Nueva película</a>
+                <a class="btn secondary" href="{% url 'tienda:actualizar_precios' %}">Actualizar Precios</a>
+            </div>
         </div>
+
+        <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; border: 1px solid #ddd;">
+            <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                <div>
+                    <label style="display:block; font-size: 12px;">Título:</label>
+                    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Buscar título..." style="padding: 5px;">
+                </div>
+                <button type="submit" class="btn secondary" style="padding: 6px 15px;">Buscar</button>
+                <a href="{% url 'tienda:pelicula_list' %}" style="font-size: 12px; margin-bottom: 8px;">Limpiar</a>
+            </form>
+        </div>
+
         <div style="margin-top: 12px">
             <table>
                 <thead>
@@ -16,9 +32,9 @@
                         <th>Título</th>
                         <th>Categoría</th>
                         <th>Año</th>
-                        <th>Precio alquiler</th>
-                        <th>Disponible</th>
-                        <th style="width: 220px">Acciones</th>
+                        <th>Stock</th>
+                        <th>Precio</th>
+                        <th style="width: 280px">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -27,22 +43,17 @@
                             <td>{{ pelicula.titulo }}</td>
                             <td>{{ pelicula.categoria.nombre }}</td>
                             <td>{{ pelicula.anio }}</td>
+                            <td>{{ pelicula.stock }}</td>
                             <td>{{ pelicula.precio_alquiler|soles }}</td>
-                            <td>
-                                {% if pelicula.disponible %}
-                                    <span style="color: green">✔ Sí</span>
-                                {% else %}
-                                    <span style="color: red">✖ No</span>
-                                {% endif %}
-                            </td>
                             <td class="actions">
-                                <a class="btn secondary" href="{% url 'pelicula_update' pelicula.pk %}">Editar</a>
-                                <a class="btn danger" href="{% url 'pelicula_delete' pelicula.pk %}">Borrar</a>
+                                <a class="btn secondary" href="{% url 'tienda:pelicula_detail' pelicula.pk %}">Ver Detalle</a>
+                                <a class="btn secondary" href="{% url 'tienda:pelicula_update' pelicula.pk %}">Editar</a>
+                                <a class="btn danger" href="{% url 'tienda:pelicula_delete' pelicula.pk %}">Borrar</a>
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="5" class="help">No hay películas todavía.</td>
+                            <td colspan="6" class="help">No hay películas todavía.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -50,4 +61,3 @@
         </div>
     </div>
 {% endblock %}
-

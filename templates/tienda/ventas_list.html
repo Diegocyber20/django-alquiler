@@ -1,56 +1,40 @@
 {% extends "base.html" %}
 {% load soles %}
 
-{% block title %}Ventas{% endblock %}
+{% block title %}Ventas - Alquiler de Películas{% endblock %}
+{% block breadcrumb %}Ventas{% endblock %}
 
 {% block content %}
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
-            <h2 style="margin: 0">Ventas</h2>
+            <h2 style="margin: 0">Ventas (Alquileres Pagados)</h2>
             <div style="display: flex; gap: 8px; align-items: center">
-                <form method="get" style="display: flex; gap: 8px; align-items: center">
-                    <label for="categoria">Filtrar por categoría:</label>
-                    <select name="categoria" id="categoria" onchange="this.form.submit()">
-                        <option value="">Todas</option>
-                        {% for cat in categorias %}
-                            <option value="{{ cat.id }}" {% if categoria_seleccionada == cat.id|stringformat:"s" %}selected{% endif %}>
-                                {{ cat.nombre }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </form>
-                <a class="btn secondary" href="{% url 'ventas_simular' %}">Simular ventas</a>
-                <a class="btn" href="{% url 'ventas_exportar_csv' %}" style="background-color: #059669">Exportar CSV</a>
+                <a class="btn secondary" href="{% url 'tienda:ventas_simular' %}">Simular ventas</a>
+                <a class="btn" href="{% url 'tienda:ventas_exportar_csv' %}" style="background-color: #059669">Exportar CSV</a>
             </div>
         </div>
 
         <div style="margin-top: 12px">
-                <p style="margin: 0 0 12px 0">
-                    <b>Ingresos totales:</b> {{ total_ingresos|soles }}
-                </p>
-
             <table>
                 <thead>
                     <tr>
-                        <th>Fecha</th>
+                        <th>Fecha Pago</th>
                         <th>Cliente</th>
                         <th>Película</th>
-                        <th>Categoría</th>
-                        <th>Total</th>
+                        <th>Importe</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for venta in ventas %}
                         <tr>
-                            <td>{{ venta.fecha_alquiler }}</td>
+                            <td>{{ venta.fecha_pago|date:"d/m/Y" }}</td>
                             <td>{{ venta.cliente.nombre }}</td>
-                            <td>{{ venta.pelicula.titulo }} ({{ venta.pelicula.anio }})</td>
-                            <td>{{ venta.pelicula.categoria.nombre }}</td>
+                            <td>{{ venta.pelicula.titulo }}</td>
                             <td>{{ venta.precio|soles }}</td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="5" class="help">Todavía no hay ventas.</td>
+                            <td colspan="4" class="help">No hay ventas registradas.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -58,4 +42,3 @@
         </div>
     </div>
 {% endblock %}
-

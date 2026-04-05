@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}Nuevo alquiler{% endblock %}
+{% block title %}Nuevo alquiler - Alquiler de Películas{% endblock %}
+{% block breadcrumb %}Nuevo Alquiler{% endblock %}
 
 {% block content %}
     <div class="card">
-        <h2 style="margin-top: 0">Nuevo alquiler</h2>
+        <h2 style="margin-top: 0">Registrar Nuevo Alquiler</h2>
 
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}
-            <button class="btn" type="submit">Crear alquiler</button>
-            <a class="btn secondary" href="{% url 'alquiler_list' %}" style="margin-left: 8px">Cancelar</a>
+            <button class="btn" type="submit">Crear Alquiler</button>
+            <a class="btn secondary" href="{% url 'tienda:alquiler_list' %}" style="margin-left: 8px">Cancelar</a>
         </form>
         <p class="help" style="margin-bottom: 0; margin-top: 12px">
-            Después podrás marcar el alquiler como pagado para que cuente como una venta.
+            Nota: Solo se muestran películas disponibles en stock.
         </p>
     </div>
 {% endblock %}
-

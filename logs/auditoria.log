@@ -1,0 +1,5 @@
+INFO 2026-03-31 11:13:47,100 signals ELIMINACIÓN: Alquiler con ID 14 ha sido eliminado. Representación: Alquiler: Test (2026) - Prueba
+INFO 2026-03-31 12:17:12,477 signals ELIMINACIÓN: Cliente con ID 4 ha sido eliminado. Representación: Juan Perez
+INFO 2026-03-31 12:17:16,569 signals ELIMINACIÓN: Cliente con ID 5 ha sido eliminado. Representación: Maria Lopez
+INFO 2026-04-01 10:34:09,865 signals ELIMINACIÓN: Alquiler con ID 15 ha sido eliminado. Representación: Alquiler: Test (2026) - Prueba
+INFO 2026-04-01 10:34:09,882 signals ELIMINACIÓN: Cliente con ID 3 ha sido eliminado. Representación: Prueba

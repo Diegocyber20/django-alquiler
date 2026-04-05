@@ -1,63 +1,45 @@
 {% extends "base.html" %}
 {% load soles %}
 
+{% block title %}Dashboard - Alquiler de Películas{% endblock %}
+{% block breadcrumb %}Panel de Control (Dashboard){% endblock %}
+
 {% block content %}
 <div class="container mt-4">
-    <h1>Dashboard de Alquiler de Películas</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="margin: 0;">Dashboard de Negocio</h1>
+        {% if user.is_staff %}
+            <form action="{% url 'tienda:cierre_caja' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn danger">Cerrar Caja de Hoy</button>
+            </form>
+        {% endif %}
+    </div>
     <hr>
     
-    <div class="row text-center">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Películas</h5>
-                    <p class="card-text display-4">{{ total_peliculas }}</p>
-                </div>
-            </div>
+    <div class="row">
+        <div class="card" style="background: #3b82f6; color: white; text-align: center;">
+            <div style="font-size: 14px; opacity: 0.9;">Total Películas</div>
+            <div style="font-size: 32px; font-weight: bold;">{{ total_peliculas }}</div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Clientes</h5>
-                    <p class="card-text display-4">{{ total_clientes }}</p>
-                </div>
-            </div>
+        <div class="card" style="background: #10b981; color: white; text-align: center;">
+            <div style="font-size: 14px; opacity: 0.9;">Total Clientes</div>
+            <div style="font-size: 32px; font-weight: bold;">{{ total_clientes }}</div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-dark mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Pendientes</h5>
-                    <p class="card-text display-4">{{ alquileres_pendientes }}</p>
-                </div>
-            </div>
+        <div class="card" style="background: #f59e0b; color: white; text-align: center;">
+            <div style="font-size: 14px; opacity: 0.9;">Alquileres Pendientes</div>
+            <div style="font-size: 32px; font-weight: bold;">{{ alquileres_pendientes }}</div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Ingresos Totales</h5>
-                    <p class="card-text display-4">{{ total_ingresos|soles }}</p>
-                </div>
-            </div>
+        <div class="card" style="background: #0ea5e9; color: white; text-align: center;">
+            <div style="font-size: 14px; opacity: 0.9;">Ingresos Totales</div>
+            <div style="font-size: 32px; font-weight: bold;">{{ total_ingresos|soles }}</div>
         </div>
     </div>
 
-    <div class="row mt-4">
-        <div class="col-md-6">
-            <h3>Top Películas más Alquiladas</h3>
-            <ul class="list-group">
-                {% for p in top_peliculas %}
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        {{ p.titulo }}
-                        <span class="badge bg-primary rounded-pill">{{ p.num_alquileres }}</span>
-                    </li>
-                {% empty %}
-                    <li class="list-group-item">No hay alquileres registrados.</li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div class="col-md-6">
+    <div class="row" style="margin-top: 20px;">
+        <div class="card" style="flex: 1;">
             <h3>Últimos Alquileres</h3>
-            <table class="table table-striped">
+            <table>
                 <thead>
                     <tr>
                         <th>Fecha</th>
@@ -73,9 +55,7 @@
                             <td>{{ a.pelicula.titulo }}</td>
                         </tr>
                     {% empty %}
-                        <tr>
-                            <td colspan="3">No hay alquileres recientes.</td>
-                        </tr>
+                        <tr><td colspan="3">No hay alquileres recientes.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

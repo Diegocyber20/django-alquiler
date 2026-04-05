@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Clientes - Formulario{% endblock %}
+{% block breadcrumb %}Formulario de Cliente{% endblock %}
 
 {% block content %}
     <div class="card">
@@ -11,9 +12,8 @@
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}
-            <button class="btn" type="submit">Guardar</button>
-            <a class="btn secondary" href="{% url 'cliente_list' %}" style="margin-left: 8px">Cancelar</a>
+            <button class="btn" type="submit">Guardar Cliente</button>
+            <a class="btn secondary" href="{% url 'tienda:cliente_list' %}" style="margin-left: 8px">Cancelar</a>
         </form>
     </div>
 {% endblock %}
-

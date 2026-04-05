@@ -1,27 +1,22 @@
 {% extends "base.html" %}
 
+{% block breadcrumb %}Importar Clientes{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h1>Importar Clientes desde CSV</h1>
+<div class="card">
+    <h2>Importar Clientes desde CSV</h2>
     <hr>
-    
-    <div class="card">
-        <div class="card-body">
-            <h5 class="card-title">Instrucciones</h5>
-            <p class="card-text">
-                El archivo CSV debe tener el siguiente formato (sin comillas):<br>
-                <code>nombre,email,telefono</code>
-            </p>
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                <div class="mb-3">
-                    <label for="file" class="form-label">Archivo CSV</label>
-                    <input class="form-control" type="file" id="file" name="file" accept=".csv" required>
-                </div>
-                <button type="submit" class="btn btn-primary">Importar</button>
-                <a href="{% url 'cliente_list' %}" class="btn btn-secondary">Cancelar</a>
-            </form>
+    <p class="help">
+        Formato del archivo: <code>nombre,email,telefono</code> (sin encabezados).
+    </p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Seleccione el archivo .csv:</label>
+            <input type="file" name="file" accept=".csv" required style="padding: 10px; border: 1px solid #ddd; width: 100%;">
         </div>
-    </div>
+        <button type="submit" class="btn">Importar Ahora</button>
+        <a href="{% url 'tienda:cliente_list' %}" class="btn secondary">Cancelar</a>
+    </form>
 </div>
 {% endblock %}
