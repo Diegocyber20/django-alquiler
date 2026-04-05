@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load soles %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Reportes de Negocio (ORM Avanzado)</h1>
+
+    <div class="row">
+        <!-- Reto #11: Top 10 Películas -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Top 10 Películas Más Alquiladas</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Película</th>
+                                <th>Alquileres</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in top_10_peliculas %}
+                            <tr>
+                                <td>{{ p.titulo }}</td>
+                                <td><span class="badge bg-info">{{ p.total_alquileres }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2">No hay datos.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reto #12: Ingresos por Categoría -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Ingresos por Categoría</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Categoría</th>
+                                <th>Total Ingresos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in ingresos_por_categoria %}
+                            <tr>
+                                <td>{{ c.nombre }}</td>
+                                <td>{{ c.total_ingresos|default:0|soles }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2">No hay datos.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Reto #14 y #16: Ticket Promedio y Ranking Clientes -->
+        <div class="col-md-4 mb-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h6>Ticket Promedio (Ventas)</h6>
+                    <h2 class="text-primary">{{ ticket_promedio|soles }}</h2>
+                </div>
+            </div>
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Ranking Clientes (Gasto Total)</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for cli in ranking_clientes %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ cli.nombre }}
+                            <span class="badge bg-success rounded-pill">{{ cli.total_gastado|soles }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reto #15: Alquileres Vencidos -->
+        <div class="col-md-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Alquileres Vencidos (Pendientes + Retraso)</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Película</th>
+                                <th>Fecha Alq.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in alquileres_vencidos %}
+                            <tr>
+                                <td>{{ a.cliente.nombre }}</td>
+                                <td>{{ a.pelicula.titulo }}</td>
+                                <td>{{ a.fecha_alquiler }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center">¡No hay alquileres vencidos! Todo al día.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reto #17: Ventas por día -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Resumen de Ventas por Día (Últimos 7 días)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        {% for v in ventas_por_dia %}
+                        <div class="col">
+                            <div class="p-3 border bg-light">
+                                <small class="text-muted">{{ v.dia|date:"d/m" }}</small>
+                                <div class="h5 mb-0">{{ v.total|soles }}</div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-center">No hay ventas registradas en los últimos 7 días.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reto #13: Clientes sin alquileres -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Clientes Sin Alquileres Registrados</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        {% for cli in clientes_sin_alquileres %}
+                        <span class="badge bg-secondary">{{ cli.nombre }}</span>
+                        {% empty %}
+                        Todos los clientes han realizado al menos un alquiler.
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
